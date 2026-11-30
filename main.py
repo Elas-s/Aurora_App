@@ -4,8 +4,15 @@ from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
                      get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright,
                      BETTER_SPOT_MARGIN)
 from spots import DARK_SPOTS
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["GET"],
+)
 
 
 @app.get("/")
