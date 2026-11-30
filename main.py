@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 
 from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
                      get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright,
-                     BETTER_SPOT_MARGIN)
+                     BETTER_SPOT_MARGIN, get_dark_window, get_sun_elevation, is_dark)
 from spots import DARK_SPOTS
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -62,10 +62,15 @@ def tonight(place: str):
                 f"🔭 Even better: {spot['name']} at {spot_hour['time']} "
                 f"(score {spot_hour['score']})."
             )
+    window = get_dark_window(lat, lon)
+    dark_now = is_dark(get_sun_elevation(lat, lon))
+    dark_from = None if window is None else window[0].strftime("%H:%M")
 
     return {
         "hours": hours,
         "best": best,
         "best_spot": {"spot": spot, "hour": spot_hour},
         "tips": tips,
+        "dark_now": dark_now,
+        "dark_from": dark_from,
     }
