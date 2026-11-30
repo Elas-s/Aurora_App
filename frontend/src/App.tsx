@@ -1,3 +1,4 @@
+import ScoreRing from './ScoreRing'
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -25,6 +26,7 @@ function App() {
         ? <p>Asking the sky… 🔭</p>
         : (
           <>
+            <ScoreRing score={tonight.best?.score ?? 0}/>
             <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>
             <ul>
               {tonight.tips.map((tip) => (
