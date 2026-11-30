@@ -144,9 +144,14 @@ def get_dark_window(lat, lon):
 
 
 def get_dark_hours(window):
-    """Return every whole hour inside tonight's dark window."""
+    """Return every whole hour inside tonight's dark window.
+
+    An hour counts if it's dark for most of it (dark before half past).
+    """
     start, end = window
-    hour = start.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    hour = start.replace(minute=0, second=0, microsecond=0)   # 18:08 → 18:00
+    if start.minute > 30:                                   # dark too late in this hour?
+        hour = hour + timedelta(hours=1)                      # → start at the next one
     hours = []
     while hour <= end:
         hours.append(hour)
