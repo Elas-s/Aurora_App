@@ -16,14 +16,23 @@ function App() {
       .then((data) => setTonight(data))                     //  remember it → redraw
   }, [place])
 
-  return (
+    return (
     <main>
       <h1>🌌 Northern Lights Tonight in Iceland</h1>
       <p>Tonight's aurora forecast for {place}</p>
 
       {tonight === null
         ? <p>Asking the sky… 🔭</p>
-        : <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>}
+        : (
+          <>
+            <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>
+            <ul>
+              {tonight.tips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </>
+        )}
     </main>
   )
 }
