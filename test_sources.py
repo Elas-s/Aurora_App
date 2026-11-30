@@ -1,8 +1,8 @@
 # -----------------imports----------------
 
 import sources
-from sources import kp_to_factor, calculate_score, get_tips, find_best_hour
-
+from sources import kp_to_factor, calculate_score, get_tips, find_best_hour, find_kp
+from datetime import datetime
 
 #---------------MonkeyPatch-------------
 
@@ -21,6 +21,16 @@ class FakeResponse:
 def test_kp_to_factor():
     result = kp_to_factor(7)
     assert result == 1
+
+def test_find_kp_uses_last_known_kp_when_noaa_has_a_gap():
+    forecast = [
+        {"time_tag": "2026-11-30T03:00:00", "kp": 2},
+        {"time_tag": "2026-11-30T06:00:00", "kp": 1.33},
+        # 🕳️ gap: no 09, 12, 15 or 18
+        {"time_tag": "2026-11-30T21:00:00", "kp": 3},
+    ]
+    hour = datetime(2026, 11, 30, 19)       # 19:00 → its slot is 18:00 (missing!)
+    assert find_kp(hour, forecast) == 1.33
 
 #------------------score-----------------
 

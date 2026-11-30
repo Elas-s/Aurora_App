@@ -38,7 +38,7 @@ WINDY_GUSTS = 15  # m/s: challenging, open car doors with both hands
 STORM_GUSTS = 20  # m/s: risk rises a lot, above 25 roads often close
 GREAT_SCORE = 50  # a wonderful night
 GOOD_SCORE = 20   # a real chance
-
+BETTER_SPOT_MARGIN = 10  # only worth a drive if the spot scores 10+ points more
 # ---------------- Helpers ----------------
 def distance_km(lat1, lon1, lat2, lon2):
     """Distance in km between two points on Earth (haversine formula)."""
@@ -75,13 +75,17 @@ def get_latest_kp(readings):
 
 
 def find_kp(hour, forecast):
-    """Return the forecast Kp for the 3-hour slot that contains this hour."""
+    """Return the Kp for this hour's 3-hour slot.
+
+    If NOAA has a gap, use the last known Kp before it.
+    """
     slot = hour.replace(hour=hour.hour // 3 * 3)  # 22:00 -> 21:00
-    label = slot.strftime("%Y-%m-%dT%H:00:00")  # same shape as NOAA's time_tag
+    label = slot.strftime("%Y-%m-%dT%H:00:00")
+    kp = None
     for reading in forecast:
-        if reading["time_tag"] == label:
-            return reading["kp"]  # lowercase k in the forecast data!
-    return None
+        if reading["time_tag"] <= label and reading["kp"] is not None:   # 1️⃣
+            kp = reading["kp"]                                                 # 2️⃣
+    return kp
 
 
 def kp_to_factor(kp):
@@ -325,7 +329,8 @@ def get_tips(hour, bright_moon):
     if hour["score"] >= GREAT_SCORE:
         tips.append(f"Tonight looks wonderful! Be outside around {hour['time']} and look up and north. 🌌")
     elif hour["score"] >= GOOD_SCORE:
-        tips.append(f"There's a real chance around {hour['time']}. Give your eyes 15 minutes to get used to the dark. ✨")
+        tips.append(f"There's a fair chance around {hour['time']}. Give your eyes 15 minutes "
+                    f"to adjust, and try your phone camera, it often sees more than you do. 📸")
     else:
         tips.append("The chance is low tonight, but the aurora loves surprises. Check again later! 💚")
 

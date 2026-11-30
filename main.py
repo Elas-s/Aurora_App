@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException
 
 from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
-                     get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright)
+                     get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright,
+                     BETTER_SPOT_MARGIN)
 from spots import DARK_SPOTS
 
 app = FastAPI()
@@ -49,7 +50,7 @@ def tonight(place: str):
         tips = []  # summer: no dark hours, nothing to advise
     else:
         tips = get_tips(best, bright_moon)
-        if spot_hour is not None and spot_hour["score"] > best["score"]:
+        if spot_hour is not None and spot_hour["score"] >= best["score"] + BETTER_SPOT_MARGIN:
             tips.append(
                 f"🔭 Even better: {spot['name']} at {spot_hour['time']} "
                 f"(score {spot_hour['score']})."
