@@ -8,14 +8,14 @@ type Hour = {
   snow: number
   rain: number
 }
-type TimelineProps = { hours: Hour[] }
+type TimelineProps = { hours: Hour[]; bestTime?: string }
 
 const GOOD_SCORE = 20       // same as in sources.py 🐍
 const BAR_MAX_HEIGHT = 150  // a perfect 100 score = 150px tall
 const LABEL_SPACE = 22      // 🅿️ room under each bar for its label
 const CELL = { padding: '4px 10px' }   // 🛋️ breathing room in each table cell
 
-function toClock(time: string) {
+export function toClock(time: string) {
   const hour = Number(time.slice(0, 2))             // "21:00" → 21
   const suffix = hour < 12 ? 'am' : 'pm'            // before noon → am
   const twelve = hour % 12 === 0 ? 12 : hour % 12   // 21 → 9,  0 → 12
@@ -34,7 +34,7 @@ function skyIcon(cloud: number) {
   return '☁️'                   // cloudy
 }
 
-function Timeline({ hours }: TimelineProps) {
+function Timeline({ hours, bestTime }: TimelineProps) {
   const [open, setOpen] = useState(false)     // 💡 the switch, starts closed
 
   return (
@@ -70,21 +70,25 @@ function Timeline({ hours }: TimelineProps) {
         <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
+              <th style={CELL}></th>
               <th style={CELL}>Time</th>
               <th style={CELL}>Score</th>
               <th style={CELL}>Sky</th>
               <th style={CELL}>Wind</th>
               <th style={CELL}></th>
+              <th style={CELL}></th>
             </tr>
           </thead>
           <tbody>
             {hours.map((hour) => (
-              <tr key={hour.time}>
+              <tr key={hour.time} style={{ fontWeight: hour.time === bestTime ? 'bold' : 'normal' }}>
+                <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
                 <td style={CELL}>{toClock(hour.time)}</td>
                 <td style={CELL}>{hour.score}</td>
                 <td style={CELL}>{skyIcon(hour.cloud)} {hour.cloud}%</td>
                 <td style={CELL}>💨 {Math.round(hour.gusts)} m/s</td>
                 <td style={CELL}>{hour.snow > 0 ? '❄️' : hour.rain > 0 ? '🌧️' : ''}</td>
+                <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
               </tr>
             ))}
           </tbody>

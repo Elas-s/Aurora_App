@@ -1,5 +1,5 @@
 import ScoreRing from './ScoreRing'
-import Timeline from './Timeline'
+import Timeline, { toClock } from './Timeline'
 import SearchBox from './SearchBox.tsx'
 import { useEffect, useState } from 'react'
 import './App.css'
@@ -70,8 +70,8 @@ function App() {
 
               <ScoreRing score={tonight.best?.score ?? 0} />
               <h3>🕐 Tonight, hour by hour</h3>
-              <Timeline hours={tonight.hours} />
-              <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>
+              <Timeline hours={tonight.hours} bestTime={tonight.best?.time} />
+              <p>Best hour: {tonight.best?toClock(tonight.best.time) : '-'} (score {tonight.best?.score})</p>
               <ul>
                 {tonight.tips.map((tip) => (
                   <li key={tip}>{tip}</li>
