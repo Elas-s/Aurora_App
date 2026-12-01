@@ -1,7 +1,7 @@
 # -----------------imports----------------
 
 import sources
-from sources import kp_to_factor, calculate_score, get_tips, find_best_hour, find_kp
+from sources import kp_to_factor, calculate_score, get_tips, find_best_hour, find_kp, simplify
 from datetime import datetime
 
 #---------------MonkeyPatch-------------
@@ -84,7 +84,7 @@ def test_find_place_returns_coordinates(monkeypatch):
         return vik
 
     monkeypatch.setattr(sources.httpx, "get", fake_get)
-    assert sources.find_place("vik") == (63.4, -19.0)
+    assert sources.find_place("Husavik") == (63.4, -19.0)
 
 def test_find_place_unknown_returns_none(monkeypatch):
     wrong_place = FakeResponse({"results": []})
@@ -93,3 +93,16 @@ def test_find_place_unknown_returns_none(monkeypatch):
 
     monkeypatch.setattr(sources.httpx, "get", fake_wrong)
     assert sources.find_place("Narnia") is None
+
+def test_find_place_knows_our_spots_without_internet(monkeypatch):
+    def no_internet(url, params, timeout):
+        raise AssertionError("find_place should not ask the internet for our spots!")
+
+    monkeypatch.setattr(sources.httpx, "get", no_internet)
+    assert sources.find_place("Gardskagi lighthouse") == (64.082, -22.690)
+
+#------------------- name writing --------------------------
+
+def test_simplify_removes_icelandic_letters():
+    assert simplify("Goðafoss") == "godafoss"
+    assert simplify("Þingvellir") == "thingvellir"
