@@ -1,6 +1,7 @@
 import ScoreRing from './ScoreRing'
 import Timeline, { toClock } from './Timeline'
 import SearchBox from './SearchBox.tsx'
+import SpotCard from './SpotCard.tsx'
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -15,12 +16,19 @@ type Hour = {
   rain: number
 }
 
+type Spot = {
+  name: string;
+  region: string;
+  lat: number;
+  lon: number }
+
 type Tonight = {
   hours: Hour[]
   best: Hour | null
   tips: string[]
   dark_now: boolean
   dark_from: string | null
+  best_spot: { spot: Spot | null; hour: Hour | null }
 }
 
 const SKY_ASLEEP = "The sky server is taking a little nap 😴 Please try again in a minute."
@@ -34,7 +42,7 @@ function App() {
     setTonight(null)     //  forget the old town while we ask about the new one
     setError(null)       //  and forget any old problem
 
-    fetch(`http://localhost:8000/tonight?place=${place}`)        //  ask the API
+    fetch(`/api/tonight?place=${place}`)        //  ask the API
       .then((response) => {
         if (response.status === 404) {                            //  not in Iceland
           setError(`We couldn't find ${place} in Iceland. Try Vík or Akureyri? 🧭`)
@@ -76,6 +84,10 @@ function App() {
                 {tonight.tips.map((tip) => (
                   <li key={tip}>{tip}</li>
                 ))}
+
+                {tonight.best_spot.spot && tonight.best_spot.hour && (
+                  <SpotCard spot={tonight.best_spot.spot} hour={tonight.best_spot.hour} onPick={setPlace} />
+                )}
               </ul>
             </>
           )}

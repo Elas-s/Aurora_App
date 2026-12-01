@@ -18,7 +18,7 @@ function SearchBox({ onPick }: SearchBoxProps) {
       return
     }
     const timer = setTimeout(() => {
-      fetch(`http://localhost:8000/search?q=${text}`)
+      fetch(`/api/search?q=${text}`)
         .then((response) => response.json())
         .then((data) => {
             setSuggestions(data)
