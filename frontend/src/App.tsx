@@ -1,5 +1,6 @@
 import ScoreRing from './ScoreRing'
 import Timeline from './Timeline'
+import SearchBox from './SearchBox.tsx'
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -36,6 +37,7 @@ function App() {
     return (
     <main>
       <h1>🌌 Northern Lights Tonight in Iceland</h1>
+      <SearchBox onPick={setPlace} />
       <p>Tonight's aurora forecast for {place}</p>
 
       {tonight === null
