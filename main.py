@@ -2,9 +2,11 @@ from fastapi import FastAPI, HTTPException
 
 from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
                      get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright,
-                     BETTER_SPOT_MARGIN, get_dark_window, get_sun_elevation, is_dark)
+                     BETTER_SPOT_MARGIN, get_dark_window, get_sun_elevation, is_dark, search_places)
 from spots import DARK_SPOTS
 from fastapi.middleware.cors import CORSMiddleware
+
+MIN_SEARCH_LETTERS = 3  # fewer letters give random places worldwide
 
 app = FastAPI()
 
@@ -30,6 +32,14 @@ def get_place(name: str):
         )
     lat, lon = coordinates
     return {"name": name, "lat": lat, "lon": lon}
+
+
+@app.get("/search")
+def search(q: str):
+    """Suggest towns in Iceland while someone is typing."""
+    if len(q) < MIN_SEARCH_LETTERS:
+        return []
+    return search_places(q)
 
 
 @app.get("/conditions")

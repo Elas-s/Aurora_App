@@ -188,6 +188,23 @@ def find_place(name):
     write_note(note_name, coordinates)
     return coordinates
 
+def search_places(text):
+    """Suggest up to 8 towns in Iceland whose name looks like `text`."""
+    settings = {"name": text, "count": 20, "countryCode": "IS"}
+    response = httpx.get(GEO_URL, params=settings, timeout=10)
+    response.raise_for_status()
+    results = response.json().get("results", [])
+
+    places = []
+    for place in results:
+        if place["feature_code"].startswith("PPL"):
+            places.append({
+                "name": place["name"],
+                "region": place.get("admin1"),
+                "lat": place["latitude"],
+                "lon": place["longitude"],
+            })
+    return places[:8]
 
 # ---------------- Weather forecast ----------------
 def get_weather(lat, lon):
