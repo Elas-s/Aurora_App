@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react'
 import './App.css'
 
 // 🧾 TypeScript: describe the shape of the JSON we expect (like a Pydantic model!)
-type Hour = { time: string; score: number; cloud: number; kp: number }
+type Hour = {
+  time: string
+  score: number
+  cloud: number
+  kp: number
+  gusts: number
+  snow: number
+  rain: number
+}
+
 type Tonight ={
   hours: Hour[]
   best: Hour | null
