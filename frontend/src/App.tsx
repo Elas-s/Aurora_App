@@ -4,7 +4,7 @@ import SearchBox from './SearchBox.tsx'
 import { useEffect, useState } from 'react'
 import './App.css'
 
-// 🧾 TypeScript: describe the shape of the JSON we expect (like a Pydantic model!)
+//  TypeScript: describe the shape of the JSON we expect (like a Pydantic model!)
 type Hour = {
   time: string
   score: number
@@ -15,7 +15,7 @@ type Hour = {
   rain: number
 }
 
-type Tonight ={
+type Tonight = {
   hours: Hour[]
   best: Hour | null
   tips: string[]
@@ -23,43 +23,62 @@ type Tonight ={
   dark_from: string | null
 }
 
+const SKY_ASLEEP = "The sky server is taking a little nap 😴 Please try again in a minute."
+
 function App() {
   const [place, setPlace] = useState('Reykjanesbaer')
-  const [tonight, setTonight] = useState<Tonight | null>(null)   // 📭 empty at first
-
+  const [tonight, setTonight] = useState<Tonight | null>(null)   //  empty at first
+  const [error, setError] = useState<string | null>(null)        //  no problem at first
 
   useEffect(() => {
-    fetch(`http://localhost:8000/tonight?place=${place}`)   //  ask the API
-      .then((response) => response.json())                  //  open the JSON
-      .then((data) => setTonight(data))                     //  remember it → redraw
+    setTonight(null)     //  forget the old town while we ask about the new one
+    setError(null)       //  and forget any old problem
+
+    fetch(`http://localhost:8000/tonight?place=${place}`)        //  ask the API
+      .then((response) => {
+        if (response.status === 404) {                            //  not in Iceland
+          setError(`We couldn't find ${place} in Iceland. Try Vík or Akureyri? 🧭`)
+          return null
+        }
+        if (!response.ok) {                                       //  the API broke inside
+          setError(SKY_ASLEEP)
+          return null
+        }
+        return response.json()                                    //  all good: open the JSON
+      })
+      .then((data) => {
+        if (data !== null) setTonight(data)                       //  remember it → redraw
+      })
+      .catch(() => setError(SKY_ASLEEP))                          //  no answer at all
   }, [place])
 
-    return (
+  return (
     <main>
       <h1>🌌 Northern Lights Tonight in Iceland</h1>
       <SearchBox onPick={setPlace} />
       <p>Tonight's aurora forecast for {place}</p>
 
-      {tonight === null
-        ? <p>Asking the sky… 🔭</p>
-        : (
-          <>
-            {! tonight.dark_now && tonight.dark_from && (
-              <p>☀️ It's still light outside. The sky gets dark at {tonight.dark_from}, so come back then! 🌙</p>
+      {error !== null
+        ? <p>{error}</p>
+        : tonight === null
+          ? <p>Asking the sky… 🔭</p>
+          : (
+            <>
+              {!tonight.dark_now && tonight.dark_from && (
+                <p>☀️ It's still light outside. The sky gets dark at {tonight.dark_from}, so come back then! 🌙</p>
+              )}
 
-            )}
-
-            <ScoreRing score={tonight.best?.score ?? 0}/>
-            <h3>🕐 Tonight, hour by hour</h3>
-            <Timeline hours={tonight.hours} />
-            <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>
-            <ul>
-              {tonight.tips.map((tip) => (
-                <li key={tip}>{tip}</li>
-              ))}
-            </ul>
-          </>
-        )}
+              <ScoreRing score={tonight.best?.score ?? 0} />
+              <h3>🕐 Tonight, hour by hour</h3>
+              <Timeline hours={tonight.hours} />
+              <p>Best hour: {tonight.best?.time} (score {tonight.best?.score})</p>
+              <ul>
+                {tonight.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+            </>
+          )}
     </main>
   )
 }
