@@ -10,10 +10,11 @@ type Hour = {
 }
 type TimelineProps = { hours: Hour[]; bestTime?: string }
 
-const GOOD_SCORE = 20       // same as in sources.py 🐍
-const BAR_MAX_HEIGHT = 150  // a perfect 100 score = 150px tall
-const LABEL_SPACE = 22      // 🅿️ room under each bar for its label
-const CELL = { padding: '4px 10px' }   // 🛋️ breathing room in each table cell
+const GOOD_SCORE = 20       // same as in sources.py
+const BAR_MAX_HEIGHT = 110  // a perfect 100 score = 110px tall (shorter, fits phones)
+const LABEL_SPACE = 22      // ️ room under each bar for its label
+const EDGE_SPACE = 14       // ↔️ room at both ends so the first and last labels aren't cut
+const CELL = { padding: '4px 8px' }   //  breathing room in each table cell
 
 export function toClock(time: string) {
   const hour = Number(time.slice(0, 2))             // "21:00" → 21
@@ -23,13 +24,13 @@ export function toClock(time: string) {
 }
 
 function barColor(score: number) {
-  if (score >= GOOD_SCORE) return '#3ddc97'   // 💚 fair or better
-  if (score > 0) return '#ffd27a'             // 💛 low
-  return '#2a3550'                            // 🩶 clouds or no chance
+  if (score >= GOOD_SCORE) return '#3ddc97'   //  fair or better
+  if (score > 0) return '#ffd27a'             //  low
+  return '#2a3550'                            //  clouds or no chance
 }
 
 function skyIcon(cloud: number) {
-  if (cloud < 30) return '🌙'   // mostly clear 🌌
+  if (cloud < 30) return '🌙'   // mostly clear
   if (cloud < 70) return '⛅'   // some clouds
   return '☁️'                   // cloudy
 }
@@ -40,7 +41,7 @@ function Timeline({ hours, bestTime }: TimelineProps) {
   return (
     <div onClick={() => setOpen(!open)} style={{ cursor: 'pointer' }}>
       {/* 📊 the bars */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: `${BAR_MAX_HEIGHT + LABEL_SPACE}px`, maxWidth: '520px', margin: '0 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', height: `${BAR_MAX_HEIGHT + LABEL_SPACE}px`, padding: `0 ${EDGE_SPACE}px` }}>
         {hours.map((hour) => (
           <div key={hour.time} style={{ flex: 1, position: 'relative', paddingBottom: `${LABEL_SPACE}px` }}>
             <div
@@ -60,39 +61,41 @@ function Timeline({ hours, bestTime }: TimelineProps) {
         ))}
       </div>
 
-      {/* 👆 the hint */}
-      <p style={{ textAlign: 'center', opacity: 0.7 }}>
+
+      <p style={{ textAlign: 'center', opacity: 0.7, margin: '10px 0' }}>
         {open ? 'Hide details ▴' : 'Tap for hourly details ▾'}
       </p>
 
-      {/* 📋 the details table, only when open */}
+      {/*  the details table, only when open. overflowX: scroll sideways on tiny phones instead of breaking the page */}
       {open && (
-        <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={CELL}></th>
-              <th style={CELL}>Time</th>
-              <th style={CELL}>Score</th>
-              <th style={CELL}>Sky</th>
-              <th style={CELL}>Wind</th>
-              <th style={CELL}></th>
-              <th style={CELL}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {hours.map((hour) => (
-              <tr key={hour.time} style={{ fontWeight: hour.time === bestTime ? 'bold' : 'normal' }}>
-                <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
-                <td style={CELL}>{toClock(hour.time)}</td>
-                <td style={CELL}>{hour.score}</td>
-                <td style={CELL}>{skyIcon(hour.cloud)} {hour.cloud}%</td>
-                <td style={CELL}>💨 {Math.round(hour.gusts)} m/s</td>
-                <td style={CELL}>{hour.snow > 0 ? '❄️' : hour.rain > 0 ? '🌧️' : ''}</td>
-                <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ margin: '0 auto', borderCollapse: 'collapse', fontSize: '15px' }}>
+            <thead>
+              <tr>
+                <th style={CELL}></th>
+                <th style={CELL}>Time</th>
+                <th style={CELL}>Score</th>
+                <th style={CELL}>Sky</th>
+                <th style={CELL}>Wind</th>
+                <th style={CELL}></th>
+                <th style={CELL}></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {hours.map((hour) => (
+                <tr key={hour.time} style={{ fontWeight: hour.time === bestTime ? 'bold' : 'normal' }}>
+                  <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
+                  <td style={CELL}>{toClock(hour.time)}</td>
+                  <td style={CELL}>{hour.score}</td>
+                  <td style={CELL}>{skyIcon(hour.cloud)} {hour.cloud}%</td>
+                  <td style={CELL}>💨 {Math.round(hour.gusts)} m/s</td>
+                  <td style={CELL}>{hour.snow > 0 ? '❄️' : hour.rain > 0 ? '🌧️' : ''}</td>
+                  <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

@@ -7,9 +7,9 @@ const MIN_SEARCH_LETTERS = 3   // same rule as main.py
 const WAIT_MS = 300            //  wait 0.3 s after the last key before asking the API
 
 function SearchBox({ onPick }: SearchBoxProps) {
-  const [text, setText] = useState('')                         //  what the person typed
+  const [text, setText] = useState('')                         // ✍ what the person typed
   const [suggestions, setSuggestions] = useState<Place[]>([])  //  towns the API suggested
-  const [searched, setSearched] = useState(false)   //  did the API answer yet?
+  const [searched, setSearched] = useState(false)              //  did the API answer yet?
 
   useEffect(() => {
     setSearched(false)
@@ -21,8 +21,8 @@ function SearchBox({ onPick }: SearchBoxProps) {
       fetch(`/api/search?q=${text}`)
         .then((response) => response.json())
         .then((data) => {
-            setSuggestions(data)
-            setSearched(true)
+          setSuggestions(data)
+          setSearched(true)
         })
     }, WAIT_MS)
     return () => clearTimeout(timer)
@@ -35,55 +35,58 @@ function SearchBox({ onPick }: SearchBoxProps) {
   }
 
   return (
-    <div style={{ position: 'relative', maxWidth: '360px', margin: '0 auto' }}>
+    <div style={{ position: 'relative', maxWidth: '400px', margin: '0 auto' }}>
       <input
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder="Type a town, like Vík or Akureyri"
         style={{
           width: '100%',
-          boxSizing: 'border-box',
-          padding: '10px 14px',
+          padding: '12px 16px',
           fontSize: '16px',
-          borderRadius: '10px',
-          border: '1px solid #8a94a8',
+          borderRadius: '999px',             //  a soft pill shape
+          border: '1px solid var(--border)',
+          background: 'var(--card)',
+          color: 'var(--text-h)',
         }}
       />
 
       {suggestions.length > 0 && (
         <ul
           style={{
-            position: 'absolute',      //  float on top of the page, under the box
+            position: 'absolute',
             top: '100%',
             left: 0,
             right: 0,
-            zIndex: 10,                // ⬆ stay on top of the ring and bars
-            margin: '4px 0 0',
-            padding: 0,
+            zIndex: 10,
+            margin: '6px 0 0',
+            padding: '6px 0',
             listStyle: 'none',
-            maxHeight: '240px',        //  taller than this? scroll inside
+            maxHeight: '260px',
             overflowY: 'auto',
-            background: 'white',
-            border: '1px solid #8a94a8',
-            borderRadius: '10px',
+            background: 'var(--card)',            //  matches light AND dark mode
+            border: '1px solid var(--border)',
+            borderRadius: '16px',
+            boxShadow: '0 12px 28px rgba(0, 0, 0, 0.25)',
             textAlign: 'left',
           }}
         >
           {suggestions.map((place) => (
             <li
               key={`${place.name} ${place.lat}`}
-              onClick={() => pick(place)}   // 👆 tap a town → pick it
-              style={{ padding: '10px 14px', cursor: 'pointer' }}
+              onClick={() => pick(place)}
+              style={{ padding: '10px 16px', cursor: 'pointer' }}
             >
-              <strong>{place.name}</strong>
+              <strong style={{ color: 'var(--text-h)' }}>{place.name}</strong>
               <span style={{ opacity: 0.6 }}> · {place.region}</span>
             </li>
           ))}
         </ul>
       )}
-    {searched && suggestions.length === 0 && (
-       <p style={{ opacity: 0.7 }}>No towns or spots in Iceland match "{text}" 🧭 Try Vík or Akureyri?</p>
-    )}
+
+      {searched && suggestions.length === 0 && (
+        <p style={{ opacity: 0.7, margin: '8px 0 0' }}>No towns or spots in Iceland match "{text}" 🧭 Try Vík or Akureyri?</p>
+      )}
     </div>
   )
 }
