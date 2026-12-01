@@ -7,6 +7,7 @@ import httpx
 from astral import Observer
 from astral.moon import phase
 from astral.sun import dawn, dusk, elevation
+import unicodedata
 
 from cache import read_note, write_note
 from spots import DARK_SPOTS
@@ -39,6 +40,8 @@ STORM_GUSTS = 20  # m/s: risk rises a lot, above 25 roads often close
 GREAT_SCORE = 50  # a wonderful night
 GOOD_SCORE = 20   # a real chance
 BETTER_SPOT_MARGIN = 10  # only worth a drive if the spot scores 10+ points more
+
+ICELANDIC_LETTERS = {"ð": "d", "þ": "th", "æ": "ae"}  # letters with no "plain" twin
 # ---------------- Helpers ----------------
 def distance_km(lat1, lon1, lat2, lon2):
     """Distance in km between two points on Earth (haversine formula)."""
@@ -46,6 +49,13 @@ def distance_km(lat1, lon1, lat2, lon2):
     a = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
     return 6371 * 2 * asin(sqrt(a))
 
+def simplify(text):
+    """'Garðskagi' → 'gardskagi', so people can search without Icelandic letters."""
+    text = text.lower()
+    for letter, plain in ICELANDIC_LETTERS.items():
+        text = text.replace(letter, plain)
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in text if not unicodedata.combining(c))
 
 # ---------------- Aurora (Kp) ----------------
 def get_kp():
@@ -172,6 +182,10 @@ def moon_is_bright(moon_phase):
 # ---------------- Place -> coordinates ----------------
 def find_place(name):
     """Turn a place name in Iceland into (lat, lon), or None if not found."""
+    for spot in DARK_SPOTS:                          #  one of our spots?
+        if simplify(spot["name"]) == simplify(name):
+            return spot["lat"], spot["lon"]          #  we already know where it is!
+
     note_name = f"place {name.lower()}"
     coordinates = read_note(note_name, PLACE_TTL_MINUTES)
     if coordinates is not None:
@@ -195,7 +209,7 @@ def search_places(text):
     response.raise_for_status()
     results = response.json().get("results", [])
 
-    places = []
+    places = search_spots(text)   #  our dark spots first
     for place in results:
         if place["feature_code"].startswith("PPL"):
             places.append({
@@ -399,6 +413,15 @@ def find_best_spot(lat, lon, spots, forecast=None):
             best_spot = spot
             best_hour = hour
     return best_spot, best_hour
+
+def search_spots(text):
+    """Find our dark spots whose name contains what was typed."""
+    wanted = simplify(text)
+    found = []
+    for spot in DARK_SPOTS:
+        if wanted in simplify(spot["name"]):
+            found.append(spot)
+    return found
 
 
 # ---------------- Everything at once ----------------
