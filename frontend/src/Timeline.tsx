@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Moon, CloudMoon, Cloud, Wind, Snowflake, CloudRain, Star } from 'lucide-react'   //  line icons
+import { Moon, CloudMoon, Cloud, Wind, Snowflake, CloudRain, Star } from 'lucide-react'   // 🎨 line icons
 
 type Hour = {
   time: string
@@ -39,8 +39,8 @@ function skyIcon(cloud: number) {
 }
 
 function weatherIcon(hour: Hour) {
-  if (hour.snow > 0) return <Snowflake {...ICON} color="#9fd8ff" />   // snow
-  if (hour.rain > 0) return <CloudRain {...ICON} color="#9fd8ff" />   // rain
+  if (hour.snow > 0) return <><Snowflake {...ICON} color="#9fd8ff" /> Snow</>   // snow (icon + word, so everyone gets it)
+  if (hour.rain > 0) return <><CloudRain {...ICON} color="#9fd8ff" /> Rain</>   // rain
   return null                                                         // dry → nothing
 }
 
@@ -86,7 +86,7 @@ function Timeline({ hours, bestTime }: TimelineProps) {
                 <th style={CELL}>Score</th>
                 <th style={CELL}>Sky</th>
                 <th style={CELL}>Wind</th>
-                <th style={CELL}></th>
+                <th style={CELL}>Rain/snow</th>
                 <th style={CELL}></th>
               </tr>
             </thead>
