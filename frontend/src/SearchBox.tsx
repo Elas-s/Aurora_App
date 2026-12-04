@@ -1,3 +1,4 @@
+import { Compass } from 'lucide-react'   // 🎨 line icon
 import { useEffect, useState } from 'react'
 
 type Place = { name: string; region: string | null; lat: number; lon: number }
@@ -85,7 +86,7 @@ function SearchBox({ onPick }: SearchBoxProps) {
       )}
 
       {searched && suggestions.length === 0 && (
-        <p style={{ opacity: 0.7, margin: '8px 0 0' }}>No towns or spots in Iceland match "{text}" 🧭 Try Vík or Akureyri?</p>
+        <p style={{ opacity: 0.7, margin: '8px 0 0' }}><Compass size={16} style={{ verticalAlign: '-3px', marginRight: '4px' }} />No towns or spots in Iceland match "{text}". Try Vík or Akureyri?</p>
       )}
     </div>
   )
