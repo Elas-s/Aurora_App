@@ -2,6 +2,7 @@ import ScoreRing from './ScoreRing'
 import Timeline, { toClock } from './Timeline'
 import SearchBox from './SearchBox.tsx'
 import SpotCard from './SpotCard'
+import SkyEffects, { type Effect } from './SkyEffects'
 import { useEffect, useState } from 'react'
 import { Sparkles, Clock, Telescope, Sun, CloudOff, Camera, Heart, ShieldAlert, Car, Snowflake, CloudRain, Moon, Coffee, Lightbulb } from 'lucide-react'   // 🎨 line icons
 import type { LucideIcon } from 'lucide-react'   // the "type" of an icon, for TypeScript
@@ -27,6 +28,7 @@ type Tonight = {
   dark_now: boolean
   dark_from: string | null
   best_spot: { spot: Spot | null; hour: Hour | null }
+  sky_now: { light: 'day' | 'twilight' | 'night'; weather: 'clear' | 'cloudy' | 'rain' | 'snow' }
 }
 
 const SKY_ASLEEP = "The sky server is taking a little nap. Please try again in a minute."
@@ -48,6 +50,21 @@ function Tip({ tip }: { tip: string }) {
       <span>{text}</span>
     </li>
   )
+}
+
+const AURORA_SCORE = 20   // same as GOOD_SCORE in sources.py: a real chance → show the aurora
+const TEST = new URLSearchParams(window.location.search)   // 🧪 try any look: add ?effect=snow&light=day to the address
+
+// 🎬 Pick the moving picture for the sky right now
+function chooseEffect(tonight: Tonight): Effect {
+  const { light, weather } = tonight.sky_now          // take both values out of sky_now at once
+  if (weather === 'snow') return 'snow'
+  if (weather === 'rain') return 'rain'
+  if (light !== 'night' || weather === 'cloudy') return 'none'   // daylight or clouds hide the night sky
+  const nowHour = `${String(new Date().getUTCHours()).padStart(2, '0')}:00`   // "21:00" (Iceland time = UTC)
+  const now = tonight.hours.find((hour) => hour.time === nowHour)             // this hour in the forecast
+  if (now !== undefined && now.score >= AURORA_SCORE) return 'aurora'
+  return 'shooting-stars'                                                     // a clear night, no aurora
 }
 
 const ICON = { size: 22, style: { verticalAlign: '-3px', marginRight: '6px' } }   // icon size for headings
@@ -79,8 +96,16 @@ function App() {
       .catch(() => setError(SKY_ASLEEP))                          //  no answer at all
   }, [place])
 
+  // 🎨 When the forecast arrives, paint the page for day, twilight or night
+  useEffect(() => {
+    if (tonight !== null) {
+      document.body.dataset.light = TEST.get('light') ?? tonight.sky_now.light   // → <body data-light="day">
+    }
+  }, [tonight])
+
   return (
     <main>
+      {tonight !== null && <SkyEffects effect={(TEST.get('effect') as Effect | null) ?? chooseEffect(tonight)} />}
       <h1><Sparkles size={28} color="#3ddc97" style={{ verticalAlign: '-2px', marginRight: '8px' }} />Northern Lights Tonight in Iceland</h1>
       <SearchBox onPick={setPlace} />
       <p style={{ margin: '14px 0 24px' }}>Tonight's aurora forecast for <strong>{place}</strong></p>

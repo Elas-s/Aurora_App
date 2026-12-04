@@ -1,4 +1,4 @@
-/*  Night-sky theme for the whole page (always dark, like a real aurora night) */
+/* 🌌 Night-sky theme for the whole page (always dark, like a real aurora night) */
 :root {
   --text: #b9c3dc;        /* normal text: soft moonlight grey */
   --text-h: #f3f6ff;      /* headings and the score number: bright star white */
@@ -7,31 +7,62 @@
   --border: #262f5c;      /* thin lines */
   --green: #3ddc97;       /* aurora green */
   --violet: #a78bfa;      /* aurora violet (the top edge of a strong aurora) */
+  --sky-top: #0b1033;     /* colour at the top of the sky */
+  --glow-1: rgba(61, 220, 151, 0.22);    /* big glow at the top (green aurora) */
+  --glow-2: rgba(167, 139, 250, 0.18);   /* small glow top right (violet) */
+  --stars: 0.8;           /* how visible the stars are (0 = hidden) */
 
   font: 17px/1.5 'Fredoka', system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;     /* tell the browser: scrollbars and inputs should be dark too */
   color: var(--text);
-  background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
-/*  Padding stays INSIDE every box, so nothing pokes out */
+/* ☀️ Daytime: a light blue sky with a warm sun glow, no stars */
+body[data-light="day"] {
+  --text: #3a4560;
+  --text-h: #0e1730;
+  --bg: #d6e8f8;
+  --card: #f5f9ff;
+  --border: #b9cfe6;
+  --sky-top: #7fb6ea;
+  --glow-1: rgba(255, 214, 102, 0.45);
+  --glow-2: rgba(255, 255, 255, 0.5);
+  --stars: 0;
+  color-scheme: light;
+}
+
+/* 🌆 Twilight: the sun just set, a purple sky with an orange glow */
+body[data-light="twilight"] {
+  --text: #d3cbe8;
+  --text-h: #ffffff;
+  --bg: #15102b;
+  --card: #241d45;
+  --border: #3d3366;
+  --sky-top: #6b4a8f;
+  --glow-1: rgba(255, 150, 110, 0.35);
+  --glow-2: rgba(167, 139, 250, 0.25);
+  --stars: 0.35;
+}
+
+/* 📦 Padding stays INSIDE every box, so nothing pokes out */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/*  The sky: a green glow at the top, fading into deep blue, then black */
+/* 🌠 The sky: a green glow at the top, fading into deep blue, then black */
 body {
   margin: 0;
+  color: var(--text);
   min-height: 100vh;
   background:
-    radial-gradient(ellipse 120% 45% at 50% 0%, rgba(61, 220, 151, 0.22), transparent 70%),
-    radial-gradient(ellipse 80% 30% at 80% 5%, rgba(167, 139, 250, 0.18), transparent 70%),
-    linear-gradient(#0b1033, var(--bg) 70%);
+    radial-gradient(ellipse 120% 45% at 50% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(ellipse 80% 30% at 80% 5%, var(--glow-2), transparent 70%),
+    linear-gradient(var(--sky-top), var(--bg) 70%);
   background-attachment: fixed;
 }
 
-/*  Tiny stars, painted on an invisible layer behind everything */
+/* ✨ Tiny stars, painted on an invisible layer behind everything */
 body::before {
   content: "";
   position: fixed;
@@ -45,11 +76,13 @@ body::before {
     radial-gradient(1px 1px at 60px 170px, #fff, transparent),
     radial-gradient(1px 1px at 160px 20px, #fff, transparent);
   background-size: 220px 220px;
-  opacity: 0.8;
+  opacity: var(--stars);
 }
 
-/*  The page: centred, never wider than 640px, with room at the sides */
+/* 🛋️ The page: centred, never wider than 640px, with room at the sides */
 #root {
+  position: relative;     /* sits ABOVE the moving sky effects */
+  z-index: 1;
   max-width: 640px;
   margin: 0 auto;
   padding: 16px 16px 48px;
@@ -70,7 +103,7 @@ h3 {
   margin: 28px 0 12px;
 }
 
-/*  A card: night-blue background, rounded corners, faint glow */
+/* 🗂 A card: night-blue background, rounded corners, faint glow */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -80,7 +113,7 @@ h3 {
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
-/*  Matching pill buttons (for <button> and <a>) */
+/* 💊 Matching pill buttons (for <button> and <a>) */
 .pill {
   display: inline-block;
   padding: 8px 14px;
@@ -104,3 +137,123 @@ h3 {
 input, button {
   font-family: inherit;
 }
+
+/* ================= 🎬 Moving sky effects ================= */
+
+/* The effects layer: covers the whole screen, behind the text, never blocks taps */
+.sky-effects {
+  position: fixed;
+  inset: 0;
+  z-index: -1;            /* behind the page's text and cards */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 🌧️ Rain: thin, soft drops that fall gently with a light slant */
+.raindrop {
+  position: absolute;
+  top: -10%;
+  width: 1px;
+  height: 28px;
+  border-radius: 1px;
+  background: linear-gradient(transparent, rgba(184, 228, 255, 0.8));
+  animation: fall-rain linear infinite;
+}
+@keyframes fall-rain {
+  from { transform: translate(0, 0) rotate(8deg); }
+  to   { transform: translate(-25px, 115vh) rotate(8deg); }
+}
+
+/* ❄️ Snow: soft dots that drift down slowly and sway */
+.snowflake {
+  position: absolute;
+  top: -5%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: fall-snow linear infinite;
+}
+@keyframes fall-snow {
+  0%   { translate: 0 0; }
+  25%  { translate: 20px 28vh; }
+  50%  { translate: -15px 55vh; }
+  75%  { translate: 15px 82vh; }
+  100% { translate: 0 110vh; }
+}
+
+/* 🌌 Aurora: a soft glow plus three smooth ribbons of light.
+   Green at the bottom, fading up into violet, slowly swaying. */
+.aurora-glow {
+  position: absolute;
+  top: -15%;
+  left: -20%;
+  width: 140%;
+  height: 50vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(61, 220, 151, 0.35), transparent 65%);
+  filter: blur(30px);
+  animation: glow-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes glow-breathe {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+.aurora-curtain {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 26vh;
+  border-radius: 50%;                          /* a long, soft oval: one ribbon of light */
+  mix-blend-mode: screen;
+  filter: blur(14px);                          /* very blurry = smooth, no folds */
+  /* the colours, from the bottom edge up: green → teal → violet → nothing */
+  background: linear-gradient(to top,
+    transparent 0%,
+    rgba(61, 220, 151, 0.6) 20%,
+    rgba(43, 212, 196, 0.35) 45%,
+    rgba(167, 139, 250, 0.3) 70%,
+    transparent 100%);
+  /* fade out at the left and right ends */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  animation: curtain-sway ease-in-out infinite alternate;
+}
+.aurora-curtain.one   { top: -4%;  animation-duration: 16s; }
+.aurora-curtain.two   { top: 4%;   animation-duration: 21s; animation-delay: -6s; opacity: 0.7; }
+.aurora-curtain.three { top: -10%; animation-duration: 26s; animation-delay: -12s; opacity: 0.5; }
+
+@keyframes curtain-sway {
+  0%   { transform: translateX(-8%) skewX(-18deg) rotate(-4deg) scaleY(0.85); opacity: 0.45; }
+  50%  { opacity: 0.8; }
+  100% { transform: translateX(8%) skewX(14deg) rotate(3deg) scaleY(1.1); opacity: 0.7; }
+}
+
+/* 🌠 Shooting stars: a bright head with a fading tail, crossing now and then */
+.shooting-star {
+  position: absolute;
+  top: 5%;
+  width: 120px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: 0;
+  animation: shoot linear infinite;
+}
+@keyframes shoot {
+  0%        { transform: rotate(-35deg) translateX(0); opacity: 0; }
+  2%        { opacity: 1; }
+  10%       { transform: rotate(-35deg) translateX(-420px); opacity: 0; }
+  100%      { transform: rotate(-35deg) translateX(-420px); opacity: 0; }
+}
+
+/* 🧘 People who turned on "reduce motion" on their phone get a still sky */
+@media (prefers-reduced-motion: reduce) {
+  .sky-effects { display: none; }
+}
+
+/* ☀️ In daylight, rain and snow need darker edges to be seen */
+body[data-light="day"] .raindrop  { background: linear-gradient(transparent, #4f86c6); }
+body[data-light="day"] .snowflake { box-shadow: 0 0 4px rgba(40, 70, 120, 0.7); }
