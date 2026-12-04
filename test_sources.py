@@ -1,7 +1,7 @@
 # -----------------imports----------------
 
 import sources
-from sources import kp_to_factor, calculate_score, get_tips, find_best_hour, find_kp, simplify
+from sources import kp_to_factor, calculate_score, get_tips, find_best_hour, find_kp, simplify, get_light
 from datetime import datetime
 
 #---------------MonkeyPatch-------------
@@ -74,6 +74,14 @@ def test_windy_gusts_give_a_car_door_tip():
     hour = {"time": "23:00", "score": 10, "gusts": 15, "snow": 0, "rain": 0}
     tips = get_tips(hour, False)
     assert "car" in tips[1]
+
+
+#------------------- light --------------------------
+
+def test_get_light_knows_day_twilight_and_night():
+    assert get_light(10) == "day"
+    assert get_light(-5) == "twilight"
+    assert get_light(-20) == "night"
 
 #------------------place (fake internet)-----------------
 

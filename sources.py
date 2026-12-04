@@ -139,6 +139,13 @@ def is_dark(sun_elevation):
     """Return True if the sun is low enough (below -12°) for aurora."""
     return sun_elevation < -12
 
+def get_light(sun_elevation):
+    """Return 'day', 'twilight' or 'night' from the sun's height."""
+    if sun_elevation > 0:
+        return "day"          # the sun is above the horizon
+    if is_dark(sun_elevation):
+        return "night"        # dark enough for aurora
+    return "twilight"         # sun just below: the sky still glows
 
 def get_dark_window(lat, lon):
     """Return (start, end) of tonight's dark window in UTC, or None in summer."""
@@ -249,6 +256,17 @@ def find_value(hour, weather, field):
     times = weather["hourly"]["time"]
     i = times.index(label)
     return weather["hourly"][field][i]
+
+def get_weather_now(weather):
+    """Return 'snow', 'rain', 'cloudy' or 'clear' for the current hour."""
+    now = datetime.now(timezone.utc)   # Iceland time = UTC all year
+    if find_value(now, weather, "snowfall") > 0:
+        return "snow"
+    if find_value(now, weather, "precipitation") > 0:
+        return "rain"
+    if find_value(now, weather, "cloud_cover") >= 70:
+        return "cloudy"
+    return "clear"
 
 
 # ---------------- Weather stations ----------------
