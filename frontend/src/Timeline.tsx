@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Moon, CloudMoon, Cloud, Wind, Snowflake, CloudRain, Star } from 'lucide-react'   //  line icons
 
 type Hour = {
   time: string
@@ -15,6 +16,8 @@ const BAR_MAX_HEIGHT = 110  // a perfect 100 score = 110px tall (shorter, fits p
 const LABEL_SPACE = 22      // ️ room under each bar for its label
 const EDGE_SPACE = 14       // ↔️ room at both ends so the first and last labels aren't cut
 const CELL = { padding: '4px 8px' }   //  breathing room in each table cell
+const ICON = { size: 16, style: { verticalAlign: '-3px' } }   // 🎨 small icons that sit nicely on the text line
+const STAR = <Star {...ICON} color="#ffd166" fill="#ffd166" />   // ⭐ a gold, filled star for the best hour
 
 export function toClock(time: string) {
   const hour = Number(time.slice(0, 2))             // "21:00" → 21
@@ -30,9 +33,15 @@ function barColor(score: number) {
 }
 
 function skyIcon(cloud: number) {
-  if (cloud < 30) return '🌙'   // mostly clear
-  if (cloud < 70) return '⛅'   // some clouds
-  return '☁️'                   // cloudy
+  if (cloud < 30) return <Moon {...ICON} color="#3ddc97" />   // mostly clear (green = good!)
+  if (cloud < 70) return <CloudMoon {...ICON} />              // some clouds
+  return <Cloud {...ICON} style={{ ...ICON.style, opacity: 0.6 }} />   // cloudy (faded = bad)
+}
+
+function weatherIcon(hour: Hour) {
+  if (hour.snow > 0) return <Snowflake {...ICON} color="#9fd8ff" />   // snow
+  if (hour.rain > 0) return <CloudRain {...ICON} color="#9fd8ff" />   // rain
+  return null                                                         // dry → nothing
 }
 
 function Timeline({ hours, bestTime }: TimelineProps) {
@@ -84,13 +93,13 @@ function Timeline({ hours, bestTime }: TimelineProps) {
             <tbody>
               {hours.map((hour) => (
                 <tr key={hour.time} style={{ fontWeight: hour.time === bestTime ? 'bold' : 'normal' }}>
-                  <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
+                  <td style={CELL}>{hour.time === bestTime && STAR}</td>
                   <td style={CELL}>{toClock(hour.time)}</td>
                   <td style={CELL}>{hour.score}</td>
                   <td style={CELL}>{skyIcon(hour.cloud)} {hour.cloud}%</td>
-                  <td style={CELL}>💨 {Math.round(hour.gusts)} m/s</td>
-                  <td style={CELL}>{hour.snow > 0 ? '❄️' : hour.rain > 0 ? '🌧️' : ''}</td>
-                  <td style={CELL}>{hour.time === bestTime && '⭐'}</td>
+                  <td style={CELL}><Wind {...ICON} /> {Math.round(hour.gusts)} m/s</td>
+                  <td style={CELL}>{weatherIcon(hour)}</td>
+                  <td style={CELL}>{hour.time === bestTime && STAR}</td>
                 </tr>
               ))}
             </tbody>
