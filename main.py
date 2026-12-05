@@ -6,6 +6,9 @@ from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
 from spots import DARK_SPOTS
 from fastapi.middleware.cors import CORSMiddleware
 
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
 MIN_SEARCH_LETTERS = 3  # fewer letters give random places worldwide
 
 app = FastAPI()
@@ -90,3 +93,8 @@ def tonight(place: str):
     }
 
 app.include_router(api)  # plug the /api group into the app
+
+#  The built React page (only exists inside Docker, not on the laptop)
+PAGE = Path(__file__).parent / "static"
+if PAGE.exists():
+    app.mount("/", StaticFiles(directory=PAGE, html=True), name="page")
