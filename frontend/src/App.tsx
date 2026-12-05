@@ -103,6 +103,9 @@ function App() {
     }
   }, [tonight])
 
+  // 🤔 Is the best hour worth going outside for?
+  const worthIt = tonight !== null && tonight.best !== null && tonight.best.score >= AURORA_SCORE
+
   return (
     <main>
       {tonight !== null && <SkyEffects effect={(TEST.get('effect') as Effect | null) ?? chooseEffect(tonight)} />}
@@ -122,9 +125,10 @@ function App() {
 
               <ScoreRing score={tonight.best?.score ?? 0} />
               <h3><Clock {...ICON} color="#3ddc97" />Tonight, hour by hour</h3>
-              <Timeline hours={tonight.hours} bestTime={tonight.best?.time} />
-              <p>Best hour: {tonight.best ? toClock(tonight.best.time) : '—'} (score {tonight.best?.score})</p>
-
+              <Timeline hours={tonight.hours} bestTime={worthIt ? tonight.best?.time : undefined} />
+              {worthIt && tonight.best
+                ? <p>Best hour: {toClock(tonight.best.time)} (score {tonight.best.score})</p>
+                : <p>No good hour to watch the aurora tonight. Check again later!</p>}
               {/*  tips: left-aligned, so long sentences are easy to read */}
               <ul style={{ textAlign: 'left', listStyle: 'none', padding: 0, margin: '20px 0' }}>
                 {tonight.tips.map((tip) => (
@@ -132,7 +136,7 @@ function App() {
                 ))}
               </ul>
 
-              {tonight.best_spot.spot && tonight.best_spot.hour && (
+              {tonight.best_spot.spot && tonight.best_spot.hour && tonight.best_spot.hour.score >= AURORA_SCORE && (
                 <SpotCard spot={tonight.best_spot.spot} hour={tonight.best_spot.hour} onPick={setPlace} />
               )}
             </>

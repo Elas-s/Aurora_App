@@ -13,13 +13,15 @@ function ScoreRing({ score }: ScoreRingProps) {
         {/*  the grey track: always a full ring */}
         <circle cx="70" cy="70" r={RADIUS} fill="none" stroke="#8a94a8" strokeOpacity="0.3" strokeWidth="12" />
 
-        {/*  the green part: only as long as the score */}
-        <circle
-          cx="70" cy="70" r={RADIUS} fill="none" stroke="#3ddc97" strokeWidth="12"
-          strokeLinecap="round"
-          strokeDasharray={`${filled} ${CIRCUMFERENCE}`}
-          transform="rotate(-90 70 70)"
-        />
+        {/*  the green part: only when there is a score, otherwise the round cap draws a dot */}
+        {score > 0 && (
+          <circle
+            cx="70" cy="70" r={RADIUS} fill="none" stroke="#3ddc97" strokeWidth="12"
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${CIRCUMFERENCE}`}
+            transform="rotate(-90 70 70)"
+          />
+        )}
 
         {/*  the number: currentColor = the page's text colour, so it shows in dark mode too */}
         <text x="70" y="74" textAnchor="middle" fontSize="32" fontWeight="700" fill="currentColor">{score}</text>

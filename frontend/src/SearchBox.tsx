@@ -35,6 +35,7 @@ function SearchBox({ onPick }: SearchBoxProps) {
     setSuggestions([])      //  close the list
   }
 
+
   return (
     <div style={{ position: 'relative', maxWidth: '400px', margin: '0 auto' }}>
       <input
