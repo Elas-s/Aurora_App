@@ -1,11 +1,30 @@
 name: tests
-on: push          #run when I push
+on: push                       # run on every push, any branch
 
 jobs:
   test:
-    runs-on: "ubuntu-latest"
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7                 # get the code
       - uses: astral-sh/setup-uv@v7               # install uv
       - run: uv sync                              # install packages
       - run: uv run pytest                        # run the tests
+
+  image:
+    needs: test                                # wait for this job to be green
+    if: github.ref == 'refs/heads/main'           # only for main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: ghcr.io/elas-s/aurora_app:latest
