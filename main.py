@@ -1,5 +1,4 @@
-from fastapi import FastAPI, HTTPException
-
+from fastapi import FastAPI, HTTPException, APIRouter
 from sources import (find_best_hour, find_best_spot, find_place, get_conditions,
                      get_kp_forecast, get_moon_phase, get_tips, get_tonight, moon_is_bright,
                      BETTER_SPOT_MARGIN, get_dark_window, get_sun_elevation, is_dark, search_places,
@@ -11,6 +10,8 @@ MIN_SEARCH_LETTERS = 3  # fewer letters give random places worldwide
 
 app = FastAPI()
 
+api = APIRouter(prefix="/api")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -18,12 +19,12 @@ app.add_middleware(
 )
 
 
-@app.get("/")
+@api.get("/")
 def home():
     return {"message": "Aurora API is alive"}
 
 
-@app.get("/place")
+@api.get("/place")
 def get_place(name: str):
     coordinates = find_place(name)
     if coordinates is None:
@@ -35,7 +36,7 @@ def get_place(name: str):
     return {"name": name, "lat": lat, "lon": lon}
 
 
-@app.get("/search")
+@api.get("/search")
 def search(q: str):
     """Suggest towns in Iceland while someone is typing."""
     if len(q) < MIN_SEARCH_LETTERS:
@@ -43,7 +44,7 @@ def search(q: str):
     return search_places(q)
 
 
-@app.get("/conditions")
+@api.get("/conditions")
 def conditions(place: str):
     coordinates = find_place(place)
     if coordinates is None:
@@ -52,7 +53,7 @@ def conditions(place: str):
     return get_conditions(lat, lon)
 
 
-@app.get("/tonight")
+@api.get("/tonight")
 def tonight(place: str):
     coordinates = find_place(place)
     if coordinates is None:
@@ -87,3 +88,5 @@ def tonight(place: str):
         "dark_from": dark_from,
         "sky_now": {"light": get_light(sun), "weather": get_weather_now(get_weather(lat, lon))},
     }
+
+app.include_router(api)  # plug the /api group into the app
