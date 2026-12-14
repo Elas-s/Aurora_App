@@ -1,10 +1,12 @@
 # 🌌 Northern Lights Tonight in Iceland
 
-![tests](https://github.com/Elas-s/Aurora_App/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/Elas-s/Aurora_App/actions/workflows/tests.yml/badge.svg) 
 
 🌍 **Try it live:** [aurora.chayma.dev](https://aurora.chayma.dev/)
 
-![The app on a phone](docs/screenshot.png)
+<p align="center">
+  <img src="docs/screenshot.png" alt="The app on a phone" width="300">
+</p>
 
 > *Somewhere above Iceland tonight, the sky might start to dance.
 > This little app tells you when to step outside, and where to stand.*
